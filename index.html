@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catholic Visual Novels</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Visual novels to play in your browser, told with old paintings and music.">
+<style>
+@font-face{font-family:Gotisch;src:url(joan/fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:Metamorphous;src:url(dante/fonts/metamorphous-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Goudy;src:url(dante/fonts/sorts-mill-goudy-latin-400-normal.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{display:flex;flex-direction:column;background:#120b0a;color:#f2ece0;font:18px/1.45 Goudy,Georgia,serif}
+header,footer{display:flex;flex-wrap:wrap;gap:.2em 2em;justify-content:space-between;align-items:baseline;padding:14px 26px}
+h1{font-size:24px;font-weight:400}
+footer{font-size:16px;color:#c9bfb0}
+main{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;min-height:540px;padding:0 6px}
+a{position:relative;display:flex;align-items:flex-end;overflow:hidden;color:#fff;text-decoration:none;background:#1c1210}
+img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease-out}
+a::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,6,5,.94) 0,rgba(12,6,5,.82) 30%,rgba(12,6,5,0) 66%)}
+.t{position:relative;z-index:1;display:block;padding:0 26px 46px;max-width:31em}
+.t b{display:block;font-weight:400;font-size:clamp(32px,3.1vw,52px);line-height:1.04;text-wrap:balance}
+.joan b{font-family:Gotisch,Georgia,serif;font-weight:600;font-size:clamp(36px,3.6vw,60px)}
+.augustine b{font-family:Forum,Georgia,serif;font-size:clamp(36px,3.5vw,58px)}
+.dante b{font-family:Metamorphous,Georgia,serif}
+.t i{display:block;font-style:normal;margin:.45em 0 .35em;color:#f0c566}
+.t>span{display:block}
+small{position:absolute;z-index:1;right:12px;bottom:10px;font-size:14px;color:#d8cfc0}
+a:hover img{transform:scale(1.03)}
+a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+a:focus-visible{outline:4px solid #f0c566;outline-offset:-4px}
+@media(max-width:820px){html,body{height:auto}main{grid-template-columns:1fr;min-height:0}a{min-height:480px}}
+@media(prefers-reduced-motion:reduce){img{transition:none}a:hover img{transform:none}}
+</style>
+</head>
+<body>
+<header><h1>Catholic Visual Novels</h1><p>Best on a computer, with the sound on.</p></header>
+<main>
+  <a class="joan" href="joan/">
+   <img src="joan/pic/title.webp" alt="" style="object-position:58% 12%">
+   <span class="t"><b>Go, Daughter of God</b><i>Saint Joan of Arc</i><span>Her life and death, in twelve chapters. You can’t change how it ends. You can change what people remember.</span></span>
+   <small>John Everett Millais, 1865</small>
+  </a>
+  <a class="dante" href="dante/">
+   <img src="dante/pic/title.webp" alt="" style="object-position:78% 50%">
+   <span class="t"><b>To See the Stars Again</b><i>Dante’s Divine Comedy</i><span>Hell, Purgatory and Paradise, as he might have told it to his daughter. You can’t change who is there. You can change what you say to them.</span></span>
+   <small>Jean-Léon Gérôme, 1883</small>
+  </a>
+</main>
+<footer><p>Your place is saved in this browser.</p><p>Credits for the pictures and music are inside each novel.</p></footer>
+</body>
+</html>
