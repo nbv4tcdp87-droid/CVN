@@ -7,6 +7,7 @@ Visual novels to play in a browser, told with old paintings and music.
 | Novel | About | Folder |
 |---|---|---|
 | [Go, Daughter of God](joan/) | Saint Joan of Arc | `joan/` |
+| [Take Up and Read](augustine/) | Saint Augustine | `augustine/` |
 | [To See the Stars Again](dante/) | Dante’s Divine Comedy | `dante/` |
 
 They are plain web pages, so there is nothing to install or build. To change the wording of a novel, edit its `story.js`. The syntax is explained at the top of that file.

@@ -9,13 +9,14 @@
 @font-face{font-family:Gotisch;src:url(joan/fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Metamorphous;src:url(dante/fonts/metamorphous-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Goudy;src:url(dante/fonts/sorts-mill-goudy-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Forum;src:url(augustine/fonts/forum-latin-400-normal.woff2) format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%}
 body{display:flex;flex-direction:column;background:#120b0a;color:#f2ece0;font:18px/1.45 Goudy,Georgia,serif}
 header,footer{display:flex;flex-wrap:wrap;gap:.2em 2em;justify-content:space-between;align-items:baseline;padding:14px 26px}
 h1{font-size:24px;font-weight:400}
 footer{font-size:16px;color:#c9bfb0}
-main{flex:1;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;min-height:540px;padding:0 6px}
+main{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;min-height:540px;padding:0 6px}
 a{position:relative;display:flex;align-items:flex-end;overflow:hidden;color:#fff;text-decoration:none;background:#1c1210}
 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease-out}
 a::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(12,6,5,.94) 0,rgba(12,6,5,.82) 30%,rgba(12,6,5,0) 66%)}
@@ -41,6 +42,11 @@ a:focus-visible{outline:4px solid #f0c566;outline-offset:-4px}
    <img src="joan/pic/title.webp" alt="" style="object-position:58% 12%">
    <span class="t"><b>Go, Daughter of God</b><i>Saint Joan of Arc</i><span>Her life and death, in twelve chapters. You can’t change how it ends. You can change what people remember.</span></span>
    <small>John Everett Millais, 1865</small>
+  </a>
+  <a class="augustine" href="augustine/">
+   <img src="augustine/pic/champaigne.webp" alt="" style="object-position:50% 0%">
+   <span class="t"><b>Take Up and Read</b><i>Saint Augustine</i><span>His life, out of his own Confessions, in thirteen books. You can’t change what he did. You can change how he tells it.</span></span>
+   <small>Philippe de Champaigne, about 1645 to 1650</small>
   </a>
   <a class="dante" href="dante/">
    <img src="dante/pic/title.webp" alt="" style="object-position:78% 50%">
