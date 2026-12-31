@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Go, Daughter of God</title>
+<meta name="claude:search" content="A visual novel about the life and death of Joan of Arc, from her father's garden in Domrémy to the Old Market at Rouen and the second trial that cleared her name. You play as Joan: read, choose, answer the judges' questions, and see what the witnesses remember of you. Illustrated with some sixty public domain paintings, prints and manuscript pages by Millais, Bastien-Lepage, Scherrer, Fouquet and others, with people cut out of real portraits of the time, who come into the frame when they speak. Church and theological words are explained when you point at them. Every place has its own music: songs by Dufay and Binchois, and Gregorian chant. With saves, chapters, historical notes, a glossary and a picture gallery. Also known as a Joan of Arc game, interactive story or choice-based history game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@font-face{font-family:Grenze;src:url(fonts/grenze-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Grenze;src:url(fonts/grenze-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Grenze;src:url(fonts/grenze-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;--lapis:#1f3f9e;--night:#0c1546;--red:#b3201f;--gold:#d9a62a;--leaf:#b98312;--skin:#f6f3ea;--ink:#1c1626;--rule:#c98d8a;
+ --field:16 11 9;--line:240 214 150;--cream:#fffaf0;--fs:clamp(22px,1.3vw + 12.5px,37px);--lh:1.42;--size:1;--ph:150px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--night)}
+body{font:400 calc(var(--fs)*var(--size))/var(--lh) Grenze,Georgia,serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:3px solid var(--lapis);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:"Grenze Gotisch",Grenze,serif;font-weight:600;line-height:1.05;margin:0}h3{margin:0;font-weight:600;line-height:1.1}
+
+/* the picture */
+#pic{position:fixed;inset:0;overflow:hidden;background:#120d0b}
+#bg{position:absolute;inset:0;z-index:0}#bg>div{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s;background:#120d0b}
+#bg>div.on{opacity:1}
+#bg img{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+#bg .wash{left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;filter:blur(26px) brightness(.46);will-change:auto}
+#bg .soft-x{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+#bg .soft-y{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+#lab{position:absolute;right:12px;top:12px;z-index:3;min-height:44px;padding:0;display:flex;align-items:start;font-size:max(15px,.6em);line-height:1.2;color:var(--cream);max-width:min(440px,46%)}
+#lab span{display:block;background:rgb(var(--field)/.6);padding:5px 11px 7px}#lab b{font-weight:600}
+#lab:hover span{background:var(--red)}
+#motes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#veil{position:absolute;inset:0;z-index:5;background:var(--night);opacity:0;pointer-events:none;transition:opacity .7s}
+#white{position:absolute;inset:0;z-index:2;background:#fffdf5;opacity:0;pointer-events:none;transition:opacity 2.6s}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translate(-9px,5px)}40%{transform:translate(8px,-6px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+
+/* the people: whoever speaks comes in at the side, behind the text field */
+#stage{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;--u:min(1vh,1.1vw);--cx:22%}
+.fig{position:absolute;bottom:calc(var(--ph)*.36);width:calc(var(--fw)*var(--u));height:calc(var(--fh)*var(--u));filter:brightness(.56) saturate(.8);transition:filter .4s;will-change:transform,opacity}
+.fig.l{left:calc(var(--cx) - var(--fw)*var(--u)/2)}.fig.r{right:calc(var(--cx) - var(--fw)*var(--u)/2)}
+.fig.l.edge{left:min(0px,max(var(--cx) - var(--fw)*var(--u)/2,31vw - var(--fc,999)*var(--u)))}.fig.r.edge{right:min(0px,var(--cx) - var(--fw)*var(--u)/2)}
+.fig.on{filter:none;z-index:2}.quiet .fig{filter:brightness(.8) saturate(.92)}.fig.off{z-index:0}
+.fig::before{content:"";position:absolute;inset:-7% -9% -14%;background:radial-gradient(closest-side,rgb(8 5 4/.62),rgb(8 5 4/.4) 55%,transparent)}
+.fig img{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(0deg,transparent,#000 calc(var(--ph)*.66));mask-image:linear-gradient(0deg,transparent,#000 calc(var(--ph)*.66))}
+.fig.light{--fw:96;--fh:96;bottom:calc(var(--ph) - 14*var(--u));mix-blend-mode:screen}.fig.light::before{inset:0;background:radial-gradient(closest-side,rgb(255 250 226/.95),rgb(255 226 140/.62) 24%,rgb(233 176 60/.26) 55%,transparent);animation:glow 5s ease-in-out infinite}
+@keyframes glow{50%{opacity:.78;transform:scale(1.05)}}
+
+/* the text field: a dark glass strip across the foot of the picture */
+#panel{--tz:calc(var(--ts)*var(--size));--rows:3;--pl:max(34px,calc(50vw - 18.6*var(--tz)));--pr:var(--pl);--ts:clamp(25.5px,1.29vw + 16.5px,42px);
+ position:fixed;left:0;right:0;bottom:0;z-index:5;cursor:pointer;padding:calc(.74*var(--tz)) var(--pr) calc(.4*var(--tz)) var(--pl);color:var(--cream);font-size:var(--tz);--lh:1.28;line-height:var(--lh);text-shadow:0 1px 2px #000,0 0 8px rgb(0 0 0/.75);transition:opacity .3s;
+ background:linear-gradient(rgb(var(--field)/.62),rgb(var(--field)/.74) 45%,rgb(8 5 4/.9));border-top:2px solid rgb(var(--line)/.85)}
+#panel.paper{border-top-color:rgb(214 215 228/.85)}
+#panel.empty{opacity:0;pointer-events:none}
+.name{position:absolute;left:calc(var(--pl) - .7em);top:-1.02em;color:#f7d676;font-weight:600;font-size:.94em;line-height:1.1;padding:.2em .7em .32em;white-space:nowrap;background:rgb(24 15 11/.93);border:2px solid rgb(var(--line)/.85);cursor:help}
+.name:not([data-k]){cursor:pointer}.paper .name{border-color:rgb(214 215 228/.85)}
+#text{margin:0;min-height:calc(1em*var(--lh)*var(--rows));text-wrap:pretty}
+#probe{position:absolute;visibility:hidden;left:var(--pl);right:var(--pr);top:0;margin:0;text-wrap:pretty;pointer-events:none}
+#text .un{opacity:0}
+#panel.voice #text{color:#dfe9ff;font-weight:600}
+#text button{display:block;width:100%;height:calc(1em*var(--lh)*var(--rows));text-align:center;color:var(--cream);text-shadow:inherit}
+#panel.solo #text button{font:600 clamp(54px,2.9em,112px)/1 "Grenze Gotisch",Grenze,serif;padding:0 0 .1em}
+.pt{display:inline-block;width:.42em;height:.42em;margin:0 .12em 0 .34em;border-radius:50%;background:radial-gradient(circle at 34% 30%,#ffe9a0,var(--gold) 55%,var(--leaf));box-shadow:0 0 0 1.4px var(--ink);vertical-align:.16em}
+#next{position:absolute;right:max(6px,var(--pr) - 30px);bottom:16px;width:22px;height:22px;background:#f5cf67;clip-path:path("M11 0C13.4 7.3 14.7 8.6 22 11C14.7 13.4 13.4 14.7 11 22C8.6 14.7 7.3 13.4 0 11C7.3 8.6 8.6 7.3 11 0Z");opacity:0}
+#next.on{opacity:1;animation:nod 1.4s ease-in-out infinite}
+@keyframes nod{50%{transform:translateY(4px)}}
+#bar{position:absolute;right:calc(var(--pr) - 10px);bottom:100%;margin-bottom:2px;display:flex;font-size:max(17px,.56em);line-height:1.2;background:rgb(var(--field)/.6);padding:0 5px}
+#bar div{display:flex}
+#bar button{min-height:40px;padding:0 .55em .1em;color:#efe4d0}
+#bar button:hover{color:#fff;text-decoration:underline;text-underline-offset:.25em}#bar button[aria-pressed=true]{color:#f5cf67;font-weight:600}
+#bar button:disabled{opacity:.45;cursor:default;text-decoration:none}
+#panel :focus-visible,#pic :focus-visible{outline-color:#f5cf67}
+
+/* words */
+dfn{font-style:inherit;text-decoration:underline dotted 2px color-mix(in srgb,var(--lapis) 70%,transparent);text-underline-offset:.2em;text-decoration-skip-ink:none;cursor:help;border-radius:2px}
+dfn:hover,dfn[aria-describedby]{color:var(--lapis);text-decoration-color:var(--red)}
+#panel dfn,#choices dfn{text-decoration-color:rgb(245 207 103/.85)}#panel dfn:hover,#panel dfn[aria-describedby],#choices dfn:hover{color:#ffe08a;text-decoration-color:#ffe08a}
+#tip{text-shadow:none;position:fixed;z-index:60;width:max-content;max-width:min(560px,calc(100vw - 20px));background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:inset 0 5px 0 var(--lapis),0 6px 22px rgb(18 13 11/.35);padding:17px 20px 16px;font-size:max(20px,.84em);line-height:1.34;visibility:hidden;opacity:0;transition:opacity .14s;left:0;top:0;font-weight:400;cursor:default}
+#tip.on{visibility:visible;opacity:1}
+#tip b{display:block;color:var(--red);font-weight:600;font-size:1.2em;line-height:1.1}#tip i{display:block;color:#4b4359;margin:3px 0 0}#tip p{margin:7px 0 0}
+
+/* choices */
+#choices{position:absolute;left:0;right:0;bottom:calc(var(--ph) + 54px);z-index:6;display:grid;gap:9px;justify-items:center;padding:3px 14px;max-height:calc(100% - var(--ph) - 66px);overflow-y:auto;scrollbar-width:thin;font-size:calc(var(--size)*clamp(26px,1.17vw + 15.9px,40px));color:var(--cream);text-shadow:0 1px 2px #000}
+#choices button{position:relative;width:min(25em,100%);min-height:56px;padding:.24em .8em .34em 1.75em;background:rgb(var(--field)/.8);border:1.5px solid rgb(var(--line)/.75);line-height:1.18}
+#choices button::before{content:"";position:absolute;left:.72em;top:calc(50% - .2em);width:.4em;height:.4em;background:#f5cf67;transform:rotate(45deg)}
+#choices button:hover,#choices button:focus-visible{background:rgb(var(--field)/.94);border-color:#ffe08a;box-shadow:0 0 0 2px #ffe08a;outline:0}
+@media (min-width:1000px) and (orientation:landscape){#choices.aside{justify-items:start;padding-left:max(34px,calc(50vw - 18.6*var(--size)*clamp(25.5px,1.29vw + 16.5px,42px)))}#choices.aside button{width:min(23.5em,60vw)}#choices.aside .pass{width:auto}}
+#choices .pass{width:auto;padding-left:.8em;min-height:44px;font-size:.88em}#choices .pass::before{display:none}
+
+/* register of the trial, and slips */
+#reg{position:absolute;left:14px;top:14px;z-index:4;background:rgb(var(--field)/.7);color:var(--cream);border:1.5px solid rgb(var(--line)/.7);padding:6px 13px 9px;font-size:max(15px,.7em);line-height:1.25}
+#reg div{display:flex;gap:6px;margin-top:5px}
+#reg i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 1.6px #b9ad9d}
+#reg .g{background:#f0bf3f;box-shadow:none}#reg .t{background:#e0483f;box-shadow:none}#reg .o{background:#b9ad9d}#reg .p{height:3px;border-radius:0;background:#b9ad9d;box-shadow:none;margin-top:5px}
+#slip{position:absolute;right:0;top:84px;z-index:7;background:rgb(var(--field)/.78);color:var(--cream);border:1.5px solid rgb(var(--line)/.75);border-right:0;padding:7px 16px 9px 14px;min-height:44px;font-size:max(15px,.74em);line-height:1.2;transform:translateX(104%);visibility:hidden;transition:transform .5s,visibility .5s;max-width:min(400px,76vw)}
+#slip.on{transform:none;visibility:visible}#slip b{display:block;color:#f5cf67;font:600 1.2em "Grenze Gotisch",Grenze,serif}
+
+/* title */
+#title{position:fixed;inset:0;z-index:20;background:#17100c;display:grid;align-content:center;padding:max(3vh,20px) max(5vw,20px);overflow:hidden}
+#title>img{position:absolute;right:0;top:0;height:100%;width:auto;max-width:62vw;object-fit:cover;object-position:50% 20%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}
+#title>div{position:relative;max-width:min(50vw,44rem)}
+#title h1{color:#fffaf0;font-size:clamp(50px,min(8.4vw,17vh),150px);line-height:.88;font-weight:500;max-width:4.2em;text-shadow:0 2px 24px rgb(23 16 12/.9)}
+#title p{color:#f1e6d3;margin:20px 0 26px;max-width:29em;line-height:1.36}
+#title nav{display:flex;flex-wrap:wrap;gap:10px}
+#title small{position:absolute;right:16px;bottom:10px;color:#e9dcc6;font-size:15px;text-shadow:0 1px 6px #000}
+.btn{min-height:48px;padding:7px 22px 9px;background:var(--skin);border:2px solid var(--ink);box-shadow:inset 0 0 0 3px var(--skin),inset 0 0 0 4.5px var(--gold);text-align:center;line-height:1.2}
+.btn.main{background:var(--red);color:#fffaf0;box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4.5px #f0c94c}
+.btn:hover{filter:brightness(1.07)}.btn:disabled{opacity:.45;cursor:default}
+#sharing{position:fixed;top:12px;right:14px;z-index:21;display:flex;gap:6px;--claude-color:#fffaf0;--claude-background:rgb(23 16 12/.6);--claude-radius:4px}
+
+/* chapter card */
+#card{position:fixed;inset:0;z-index:15;background:var(--skin);display:grid;place-items:center;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;border:clamp(58px,11vmin,120px) solid transparent;border-image:url(art/page.webp) 206 round}
+#card.on{opacity:1;visibility:visible}
+#card div{display:grid;grid-template-columns:auto minmax(0,auto);gap:4px clamp(16px,2.4vw,34px);align-items:center;padding:12px;max-width:1200px}
+#card span{grid-row:1/3;width:clamp(104px,27vmin,290px);aspect-ratio:1;display:grid;place-items:center;font:600 clamp(84px,21vmin,220px)/1 Grenze,serif;color:#f3cf5c;-webkit-text-stroke:1.5px var(--ink);background:linear-gradient(135deg,var(--lapis) 50%,#a8324a 50%);border:2px solid var(--ink);box-shadow:0 0 0 6px var(--gold),0 0 0 8px var(--ink);padding-bottom:.08em}
+#card h2{font-size:clamp(38px,12vmin,128px);align-self:end;font-weight:500;text-wrap:balance}
+#card p{margin:0;align-self:start;color:var(--red);font-size:clamp(19px,3.4vmin,34px)}
+
+/* overlays */
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:var(--skin);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:var(--night)}
+.sheet{max-width:1160px;margin:auto;padding:0 max(18px,3vw) 60px}
+.sheet header{position:sticky;top:0;background:var(--skin);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 12px;border-bottom:3px solid var(--red);box-shadow:0 4px 0 var(--skin),0 7px 0 var(--lapis);margin-bottom:28px;z-index:2}
+.sheet h2{font-size:clamp(34px,5vw,52px);font-weight:500}.sheet h3{font-size:1.5em;color:var(--red);margin:30px 0 6px}
+.sheet p{margin:0 0 .7em;max-width:40em}
+details{border-bottom:1px solid var(--rule)}summary{cursor:pointer;padding:9px 0;min-height:44px;font-weight:600;list-style-position:outside;margin-left:1em}details p{padding:0 0 8px 1em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px}
+.cell{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;border:2px solid var(--ink);background:#fff;width:100%;line-height:1.25}.cell img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:50% 28%;border-bottom:2px solid var(--ink);background:var(--night)}
+.cell span{display:block;padding:9px 13px 12px}.cell b{font:600 1.2em/1.1 Grenze,serif;display:block}.cell:hover b{color:var(--red)}.cell .row{display:flex;gap:8px;padding:0 13px 13px}
+.cell .row button{flex:1;min-height:44px;border:2px solid var(--ink);text-align:center;background:var(--skin)}.cell .row button:hover{background:var(--red);color:#fff}.cell .row button:disabled{opacity:.4;background:none;color:inherit}
+label.set{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--rule)}
+input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}
+.log p{border-bottom:1px solid var(--rule);padding:7px 0;margin:0;max-width:none}.log b{color:var(--red);font:600 1em Grenze,serif;margin-right:.5em}.log .vx{color:var(--lapis);font-weight:600}.log .ch{color:#4b4359;font-style:italic}
+.virt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:26px}.virt div{border-top:7px solid var(--lapis);padding-top:8px;line-height:1.2}.virt div:nth-child(2){border-color:var(--red)}.virt div:nth-child(3){border-color:var(--gold)}
+.virt b{font:500 clamp(40px,7vw,78px)/.9 "Grenze Gotisch",Grenze,serif;display:block}.virt i{font-style:normal;font-weight:600;display:block}
+.wits p{border-bottom:1px solid var(--rule);padding:8px 0;margin:0;max-width:none}.wits b{display:block;color:var(--red);font:600 1.08em Grenze,serif}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0}
+/* gallery and glossary */
+.plate{margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(240px,340px);gap:clamp(18px,3vw,40px);align-items:start;justify-content:start}
+.plate img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 170px);border:2px solid var(--ink);box-shadow:0 0 0 6px var(--skin),0 0 0 9px var(--gold)}
+.plate figcaption{padding-top:4px}.plate figcaption>b{display:block;font-size:1.24em;line-height:1.1;color:var(--red)}.plate figcaption>span{display:block;margin-bottom:.7em}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr));gap:14px 30px}.faces div{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:end;line-height:1.2;border-bottom:1px solid var(--rule)}.faces img{width:132px;height:128px;object-fit:contain;object-position:50% 100%}.faces p{padding-bottom:12px}.faces p{margin:0}.faces b{display:block}
+.words{margin:0;columns:2 340px;column-gap:44px}.words div{break-inside:avoid;padding:9px 0 11px;border-bottom:1px solid var(--rule);line-height:1.34}.words dt{color:var(--red);font-weight:600;font-size:1.14em}.words dd{margin:0}.words i{display:block;color:#4b4359}
+.tunes{columns:2 380px;column-gap:44px}.tunes p{break-inside:avoid;margin:0;padding:8px 0 11px;border-bottom:1px solid var(--rule);line-height:1.28}.tunes b{display:block;color:var(--red);font-weight:600;font-size:1.1em;line-height:1.15}.tunes span{display:block;color:#4b4359}.tunes .now span{color:var(--lapis);font-weight:600}
+.link{color:var(--lapis);text-decoration:underline;text-underline-offset:.15em}
+.cell:is(button) img{aspect-ratio:16/10}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+@media (orientation:portrait),(max-width:699px){
+ #stage{--u:min(.8vh,1.56vw);--cx:29%}
+ #panel{--rows:4;--pl:18px;--ts:clamp(23px,6.1vw,36px);--lh:1.22;padding:calc(.86*var(--tz)) 18px 0;display:flex;flex-direction:column}
+ .name{left:10px;font-size:.92em}
+ #bar{position:static;order:9;justify-content:space-between;margin:0 -10px;padding:0;background:none;font-size:clamp(17px,4.5vw,24px)}#bar button{min-height:46px;padding:0 .36em}
+ #next{bottom:52px;right:8px}
+ #choices{font-size:calc(var(--size)*clamp(22px,5.8vw,34px));bottom:calc(var(--ph) + 34px);max-height:calc(100% - var(--ph) - 44px);gap:7px;padding-inline:10px}
+ #lab{max-width:56%}.asking #lab{visibility:hidden}
+ #title{align-content:end}#title>img{inset:0;width:100%;height:78%;max-width:none;object-position:50% 12%;-webkit-mask-image:linear-gradient(#000 52%,transparent);mask-image:linear-gradient(#000 52%,transparent)}#title>div{max-width:none}#title h1{font-size:clamp(50px,15vw,96px)}#title p{margin:12px 0 18px}#title small{top:14px;bottom:auto;left:16px;right:auto}
+ #card div{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:14px}#card span{grid-row:auto}
+ .virt{gap:12px}.plate{grid-template-columns:minmax(0,1fr)}.plate img{max-height:none}
+}
+@media (max-width:1100px),(max-height:700px){.asking #lab{visibility:hidden}}
+@media (pointer:coarse) and (min-width:700px){#bar button{min-height:44px}}
+@media (max-height:520px) and (orientation:landscape){#title h1{font-size:44px}#title p{margin:8px 0 12px}
+ #panel{--ts:clamp(21px,5.6vh,25px);--lh:1.2;--pl:max(20px,calc(50vw - 18.6*var(--tz)))}#bar{font-size:16px}#bar button{min-height:44px}#stage{--u:1.06vh}#choices{gap:5px;font-size:calc(var(--size)*20px);bottom:calc(var(--ph) + 50px);max-height:calc(100% - var(--ph) - 54px)}#choices button{min-height:44px;padding-block:3px 5px;width:min(36em,100%)}#slip{top:60px}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main id="pic" aria-label="Scene">
+ <div id="bg"><div><img class="wash" alt="" hidden><img alt=""></div><div><img class="wash" alt="" hidden><img alt=""></div></div>
+ <canvas id="motes"></canvas>
+ <div id="stage"></div>
+ <div id="white"></div>
+ <div id="reg" hidden></div>
+ <div id="choices" role="group" aria-label="Choices" hidden></div>
+ <button id="slip"></button>
+ <button id="lab"></button>
+ <div id="veil"></div>
+</main>
+<section id="panel" aria-label="Story">
+ <button class="name" id="name" hidden></button>
+ <p id="text"></p>
+ <div id="next"></div>
+ <div id="bar">
+  <div><button id="b-back">Back</button><button id="b-auto" aria-pressed="false">Auto</button><button id="b-skip" aria-pressed="false">Skip</button></div>
+  <div><button id="b-log">History</button><button id="b-rec">Record</button><button id="b-menu">Menu</button></div>
+ </div>
+</section>
+<div class="sr" id="live" aria-live="polite"></div>
+<div id="card"><div><span id="c-n"></span><h2 id="c-t"></h2><p id="c-p"></p></div></div>
+<section id="title">
+ <img src="pic/title.webp" alt="John Everett Millais's painting of Joan of Arc, kneeling in armour and looking up">
+ <div><h1>Go, Daughter of God</h1>
+ <p>The life and death of Joan of Arc, in twelve chapters. You can't change how it ends. You can change what people remember.</p>
+ <nav><button class="btn main" id="t-new">Begin</button><button class="btn" id="t-cont" hidden>Continue</button><button class="btn" id="t-ch">Chapters</button><button class="btn" id="t-load">Saved games</button><button class="btn" id="t-pics">Pictures</button><button class="btn" id="t-about">How to play</button></nav></div>
+ <small>John Everett Millais, 1865</small>
+</section>
+<div id="sharing"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+<dialog id="dlg" aria-labelledby="d-h"><div class="sheet"><header><h2 id="d-h"></h2><button class="btn" id="d-x">Close</button></header><div id="d-b"></div></div></dialog>
+<div id="tip" role="tooltip"></div>
+<script src="pics.js"></script>
+<script src="words.js"></script>
+<script src="story.js"></script>
+<script src="stage.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
