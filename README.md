@@ -12,6 +12,7 @@ Visual novels to play in a browser, told with old paintings and music.
 | [Take Up and Read](augustine/) | Saint Augustine | `augustine/` |
 | [To See the Stars Again](dante/) | Dante’s Divine Comedy | `dante/` |
 | [Repair My House](francis/) | Saint Francis of Assisi | `francis/` |
+| [Nothing but You](thomas/) | Saint Thomas Aquinas | `thomas/` |
 
 They are plain web pages, so there is nothing to install or build. To change the wording of a novel, edit its `story.js`. The syntax is explained at the top of that file.
 
