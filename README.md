@@ -1,5 +1,7 @@
 # Catholic Visual Novels
 
+> **None of these novels has been professionally reviewed yet, so there may be mistakes in them.**
+
 Visual novels to play in a browser, told with old paintings and music.
 
 **Play them here: https://nbv4tcdp87-droid.github.io/CVN/**
@@ -9,6 +11,7 @@ Visual novels to play in a browser, told with old paintings and music.
 | [Go, Daughter of God](joan/) | Saint Joan of Arc | `joan/` |
 | [Take Up and Read](augustine/) | Saint Augustine | `augustine/` |
 | [To See the Stars Again](dante/) | Dante’s Divine Comedy | `dante/` |
+| [Repair My House](francis/) | Saint Francis of Assisi | `francis/` |
 
 They are plain web pages, so there is nothing to install or build. To change the wording of a novel, edit its `story.js`. The syntax is explained at the top of that file.
 
